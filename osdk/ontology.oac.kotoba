@@ -1,0 +1,116 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-cloud-itonami-iso3166-zwe
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.zwemarketentrycompliance.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-cloud-itonami-iso3166-zwe")
+  (:iri-base "https://itonami.cloud/ns/zwe-market-entry-compliance#")
+
+  (class :zwe-market-entry-compliance/MarketEntryOperator
+    (:extends [:kotoba/Resource])
+    (:implements [:zwe-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :zwe-market-entry-compliance/entityId)
+    (:required [:zwe-market-entry-compliance/entityId :zwe-market-entry-compliance/operatorName :zwe-market-entry-compliance/incorporationType :zwe-market-entry-compliance/registrationDate :zwe-market-entry-compliance/isForeignOwned :zwe-market-entry-compliance/governorId])
+    (:invariant "An operator must have a valid incorporationType and registrationDate before any procurement registration can be initiated.")
+    (:meaning "governed-entity"))
+
+  (class :zwe-market-entry-compliance/ProcurementRegistration
+    (:extends [:kotoba/Resource])
+    (:implements [:zwe-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :zwe-market-entry-compliance/registrationId)
+    (:required [:zwe-market-entry-compliance/registrationId :zwe-market-entry-compliance/portalName :zwe-market-entry-compliance/status :zwe-market-entry-compliance/submittedAt :zwe-market-entry-compliance/expiryDate :zwe-market-entry-compliance/entityId])
+    (:invariant "A registration's status must transition through pending → approved/rejected; expired registrations require re-submission.")
+    (:meaning "compliance-artifact"))
+
+  (class :zwe-market-entry-compliance/TaxComplianceRecord
+    (:extends [:kotoba/Resource])
+    (:implements [:zwe-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :zwe-market-entry-compliance/taxRecordId)
+    (:required [:zwe-market-entry-compliance/taxRecordId :zwe-market-entry-compliance/tinNumber :zwe-market-entry-compliance/vatRegistered :zwe-market-entry-compliance/lastFilingDate :zwe-market-entry-compliance/complianceScore :zwe-market-entry-compliance/entityId])
+    (:invariant "complianceScore must remain within [0.0, 1.0]; a score below 0.5 triggers a governor review.")
+    (:meaning "fiscal-obligation"))
+
+  (class :zwe-market-entry-compliance/ReservedSectorRule
+    (:extends [:kotoba/Resource])
+    (:implements [:zwe-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :zwe-market-entry-compliance/ruleId)
+    (:required [:zwe-market-entry-compliance/ruleId :zwe-market-entry-compliance/sectorCode :zwe-market-entry-compliance/minLocalOwnershipPct :zwe-market-entry-compliance/effectiveDate :zwe-market-entry-compliance/isEnforced :zwe-market-entry-compliance/registrationId :zwe-market-entry-compliance/changeId])
+    (:invariant "minLocalOwnershipPct must be in [0.0, 100.0]; isEnforced=false rules are advisory only.")
+    (:meaning "regulatory-constraint"))
+
+  (class :zwe-market-entry-compliance/ComplianceGovernor
+    (:extends [:kotoba/Resource])
+    (:implements [:zwe-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :zwe-market-entry-compliance/governorId)
+    (:required [:zwe-market-entry-compliance/governorId :zwe-market-entry-compliance/governorName :zwe-market-entry-compliance/activePhase :zwe-market-entry-compliance/lastAuditAt :zwe-market-entry-compliance/isAutomated])
+    (:invariant "activePhase must follow the sequence onboarding → registration → monitoring → exit; isAutomated governors cannot transition to exit without")
+    (:meaning "oversight-authority"))
+
+  (class :zwe-market-entry-compliance/RegulatoryChange
+    (:extends [:kotoba/Resource])
+    (:implements [:zwe-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :zwe-market-entry-compliance/changeId)
+    (:required [:zwe-market-entry-compliance/changeId :zwe-market-entry-compliance/changeDescription :zwe-market-entry-compliance/detectedAt :zwe-market-entry-compliance/impactLevel :zwe-market-entry-compliance/requiresAction])
+    (:invariant "requiresAction=true changes must be acknowledged by an assigned ComplianceGovernor within 30 days of detectedAt.")
+    (:meaning "monitoring-event"))
+
+  (relation :zwe-market-entry-compliance/operatorHasRegistration
+    (:from :zwe-market-entry-compliance/MarketEntryOperator)
+    (:to :zwe-market-entry-compliance/ProcurementRegistration)
+    (:foreign-key :zwe-market-entry-compliance/entityId))
+
+  (relation :zwe-market-entry-compliance/operatorHasTaxRecord
+    (:from :zwe-market-entry-compliance/MarketEntryOperator)
+    (:to :zwe-market-entry-compliance/TaxComplianceRecord)
+    (:foreign-key :zwe-market-entry-compliance/entityId))
+
+  (relation :zwe-market-entry-compliance/registrationSubjectToRule
+    (:from :zwe-market-entry-compliance/ProcurementRegistration)
+    (:to :zwe-market-entry-compliance/ReservedSectorRule)
+    (:foreign-key :zwe-market-entry-compliance/registrationId))
+
+  (relation :zwe-market-entry-compliance/governorOverseesOperator
+    (:from :zwe-market-entry-compliance/ComplianceGovernor)
+    (:to :zwe-market-entry-compliance/MarketEntryOperator)
+    (:foreign-key :zwe-market-entry-compliance/governorId))
+
+  (relation :zwe-market-entry-compliance/regulatoryChangeAffectsRule
+    (:from :zwe-market-entry-compliance/RegulatoryChange)
+    (:to :zwe-market-entry-compliance/ReservedSectorRule)
+    (:foreign-key :zwe-market-entry-compliance/changeId))
+
+  (action :zwe-market-entry-compliance/register-procurement-portal
+    (:target :zwe-market-entry-compliance/ProcurementRegistration)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Initiate a new procurement registration for an operator on a Zimbabwean public-procurement portal."))
+
+  (action :zwe-market-entry-compliance/update-tax-compliance-status
+    (:target :zwe-market-entry-compliance/TaxComplianceRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Record a new tax filing or compliance check result for an operator's tax record."))
+
+  (action :zwe-market-entry-compliance/assign-compliance-governor
+    (:target :zwe-market-entry-compliance/ComplianceGovernor)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Create and assign a new independent compliance governor to guide an operator's market-entry journey."))
+
+  (action :zwe-market-entry-compliance/flag-regulatory-change
+    (:target :zwe-market-entry-compliance/RegulatoryChange)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Log a detected regulatory change and assess its impact on existing compliance obligations."))
+
+  (action :zwe-market-entry-compliance/validate-reserved-sector-ownership
+    (:target :zwe-market-entry-compliance/MarketEntryOperator)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Check an operator's ownership structure against applicable reserved-sector rules."))
+
+)
