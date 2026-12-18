@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { ReservedSectorRule } from './ReservedSectorRule.js';
+import type { Iso3166ZweConceptNode } from './Iso3166ZweConceptNode.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -15,37 +15,40 @@ import type {
   SingleLinkAccessor as $SingleLinkAccessor,
 } from '@osdk/client';
 
-export namespace RegulatoryChange {
+export namespace Iso3166ZweCrosswalkEdge {
   export type PropertyKeys =
-    | 'changeDescription'
-    | 'changeId'
+    | 'canonicalTargetId'
+    | 'conceptNodeId'
     | 'createdAt'
-    | 'detectedAt'
+    | 'crosswalkEdgeId'
     | 'egressPermitted'
     | 'executionMode'
     | 'governanceStatus'
-    | 'impactLevel'
-    | 'requiresAction'
+    | 'mappingRelation'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'targetConceptCode'
+    | 'targetSchemeCode'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly affectedRules: ReservedSectorRule.ObjectSet;
+    readonly sourceConcept: $SingleLinkAccessor<Iso3166ZweConceptNode>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ChangeDescription'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly changeDescription: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ChangeId'
+     *   display name: 'ConceptNodeId'
      */
-    readonly changeId: $PropType['string'];
+    readonly conceptNodeId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -55,9 +58,9 @@ export namespace RegulatoryChange {
     /**
      *   property status: active
      *
-     *   display name: 'DetectedAt'
+     *   display name: 'CrosswalkEdgeId'
      */
-    readonly detectedAt: $PropType['timestamp'] | undefined;
+    readonly crosswalkEdgeId: $PropType['string'];
     /**
      *   property status: active
      *
@@ -79,15 +82,33 @@ export namespace RegulatoryChange {
     /**
      *   property status: active
      *
-     *   display name: 'ImpactLevel'
+     *   display name: 'MappingRelation'
      */
-    readonly impactLevel: $PropType['integer'] | undefined;
+    readonly mappingRelation: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RequiresAction'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly requiresAction: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TargetConceptCode'
+     */
+    readonly targetConceptCode: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TargetSchemeCode'
+     */
+    readonly targetSchemeCode: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -103,35 +124,35 @@ export namespace RegulatoryChange {
   }
   export type StrictProps = Props;
 
-  export interface ObjectSet extends $ObjectSet<RegulatoryChange, RegulatoryChange.ObjectSet> {}
+  export interface ObjectSet extends $ObjectSet<Iso3166ZweCrosswalkEdge, Iso3166ZweCrosswalkEdge.ObjectSet> {}
 
   export type OsdkInstance<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof RegulatoryChange.Props = keyof RegulatoryChange.Props,
-  > = $Osdk.Instance<RegulatoryChange, OPTIONS, K>;
+    K extends keyof Iso3166ZweCrosswalkEdge.Props = keyof Iso3166ZweCrosswalkEdge.Props,
+  > = $Osdk.Instance<Iso3166ZweCrosswalkEdge, OPTIONS, K>;
 
   /** @deprecated use OsdkInstance */
   export type OsdkObject<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof RegulatoryChange.Props = keyof RegulatoryChange.Props,
+    K extends keyof Iso3166ZweCrosswalkEdge.Props = keyof Iso3166ZweCrosswalkEdge.Props,
   > = OsdkInstance<OPTIONS, K>;
 }
 
-export interface RegulatoryChange extends $ObjectTypeDefinition {
+export interface Iso3166ZweCrosswalkEdge extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
-  apiName: 'RegulatoryChange';
-  primaryKeyApiName: 'changeId';
+  apiName: 'Iso3166ZweCrosswalkEdge';
+  primaryKeyApiName: 'crosswalkEdgeId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
-    objectSet: RegulatoryChange.ObjectSet;
-    props: RegulatoryChange.Props;
-    linksType: RegulatoryChange.Links;
-    strictProps: RegulatoryChange.StrictProps;
-    requiredProps: 'changeId';
-    apiName: 'RegulatoryChange';
-    description: 'A monitored change in Zimbabwean regulation affecting market-entry or procurement compliance.';
-    displayName: 'Regulatory Change';
+    objectSet: Iso3166ZweCrosswalkEdge.ObjectSet;
+    props: Iso3166ZweCrosswalkEdge.Props;
+    linksType: Iso3166ZweCrosswalkEdge.Links;
+    strictProps: Iso3166ZweCrosswalkEdge.StrictProps;
+    requiredProps: 'crosswalkEdgeId';
+    apiName: 'Iso3166ZweCrosswalkEdge';
+    description: 'Deterministic typed crosswalk link connecting ISO3166-ZWE concepts to external registries.';
+    displayName: 'ISO3166-ZWE Crosswalk Edge';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -139,30 +160,30 @@ export interface RegulatoryChange extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      affectedRules: $ObjectMetadata.Link<ReservedSectorRule, true>;
+      sourceConcept: $ObjectMetadata.Link<Iso3166ZweConceptNode, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'changeId';
+    primaryKeyApiName: 'crosswalkEdgeId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'ChangeDescription'
+       *   display name: 'CanonicalTargetId'
        */
-      changeDescription: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ChangeId'
+       *   display name: 'ConceptNodeId'
        */
-      changeId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      conceptNodeId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -172,9 +193,9 @@ export interface RegulatoryChange extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'DetectedAt'
+       *   display name: 'CrosswalkEdgeId'
        */
-      detectedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      crosswalkEdgeId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -196,15 +217,33 @@ export interface RegulatoryChange extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ImpactLevel'
+       *   display name: 'MappingRelation'
        */
-      impactLevel: $PropertyDef<'integer', 'nullable', 'single'>;
+      mappingRelation: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RequiresAction'
+       *   display name: 'OntologyVerificationState'
        */
-      requiresAction: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TargetConceptCode'
+       */
+      targetConceptCode: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TargetSchemeCode'
+       */
+      targetSchemeCode: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -218,21 +257,21 @@ export interface RegulatoryChange extends $ObjectTypeDefinition {
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
     };
-    rid: 'ri.RegulatoryChange';
+    rid: 'ri.Iso3166ZweCrosswalkEdge';
     status: 'ACTIVE';
-    titleProperty: 'changeId';
+    titleProperty: 'crosswalkEdgeId';
     type: 'object';
     visibility: undefined;
   };
 }
 
-export const RegulatoryChange = {
+export const Iso3166ZweCrosswalkEdge = {
   type: 'object',
-  apiName: 'RegulatoryChange',
+  apiName: 'Iso3166ZweCrosswalkEdge',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'changeId',
+  primaryKeyApiName: 'crosswalkEdgeId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
-    rid: 'ri.RegulatoryChange',
+    rid: 'ri.Iso3166ZweCrosswalkEdge',
   },
-} satisfies RegulatoryChange & { internalDoNotUseMetadata: { rid: string } } as RegulatoryChange;
+} satisfies Iso3166ZweCrosswalkEdge & { internalDoNotUseMetadata: { rid: string } } as Iso3166ZweCrosswalkEdge;
