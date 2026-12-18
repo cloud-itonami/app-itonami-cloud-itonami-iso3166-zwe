@@ -1,8 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { ProcurementRegistration } from './ProcurementRegistration.js';
-import type { RegulatoryChange } from './RegulatoryChange.js';
+import type { Iso3166ZweSchemeEntry } from './Iso3166ZweSchemeEntry.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -16,46 +15,40 @@ import type {
   SingleLinkAccessor as $SingleLinkAccessor,
 } from '@osdk/client';
 
-export namespace ReservedSectorRule {
+export namespace Iso3166ZweReceipt {
   export type PropertyKeys =
-    | 'changeId'
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'effectiveDate'
     | 'egressPermitted'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isEnforced'
-    | 'minLocalOwnershipPct'
-    | 'registrationId'
-    | 'ruleId'
-    | 'sectorCode'
+    | 'ontologyVerificationState'
+    | 'receiptId'
+    | 'repositoryAnchorId'
+    | 'rootCid'
+    | 'schemeEntryId'
+    | 'storageBackend'
     | 'updatedAt'
-    | 'validationDigest';
+    | 'validationDigest'
+    | 'verifiedAt';
 
   export interface Links {
-    readonly change: $SingleLinkAccessor<RegulatoryChange>;
-    readonly registration: $SingleLinkAccessor<ProcurementRegistration>;
+    readonly schemeEntry: $SingleLinkAccessor<Iso3166ZweSchemeEntry>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ChangeId'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly changeId: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'EffectiveDate'
-     */
-    readonly effectiveDate: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -77,33 +70,39 @@ export namespace ReservedSectorRule {
     /**
      *   property status: active
      *
-     *   display name: 'IsEnforced'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isEnforced: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'MinLocalOwnershipPct'
+     *   display name: 'ReceiptId'
      */
-    readonly minLocalOwnershipPct: $PropType['double'] | undefined;
+    readonly receiptId: $PropType['string'];
     /**
      *   property status: active
      *
-     *   display name: 'RegistrationId'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly registrationId: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RuleId'
+     *   display name: 'RootCid'
      */
-    readonly ruleId: $PropType['string'];
+    readonly rootCid: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SectorCode'
+     *   display name: 'SchemeEntryId'
      */
-    readonly sectorCode: $PropType['string'] | undefined;
+    readonly schemeEntryId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'StorageBackend'
+     */
+    readonly storageBackend: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -116,38 +115,44 @@ export namespace ReservedSectorRule {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'VerifiedAt'
+     */
+    readonly verifiedAt: $PropType['timestamp'] | undefined;
   }
   export type StrictProps = Props;
 
-  export interface ObjectSet extends $ObjectSet<ReservedSectorRule, ReservedSectorRule.ObjectSet> {}
+  export interface ObjectSet extends $ObjectSet<Iso3166ZweReceipt, Iso3166ZweReceipt.ObjectSet> {}
 
   export type OsdkInstance<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof ReservedSectorRule.Props = keyof ReservedSectorRule.Props,
-  > = $Osdk.Instance<ReservedSectorRule, OPTIONS, K>;
+    K extends keyof Iso3166ZweReceipt.Props = keyof Iso3166ZweReceipt.Props,
+  > = $Osdk.Instance<Iso3166ZweReceipt, OPTIONS, K>;
 
   /** @deprecated use OsdkInstance */
   export type OsdkObject<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof ReservedSectorRule.Props = keyof ReservedSectorRule.Props,
+    K extends keyof Iso3166ZweReceipt.Props = keyof Iso3166ZweReceipt.Props,
   > = OsdkInstance<OPTIONS, K>;
 }
 
-export interface ReservedSectorRule extends $ObjectTypeDefinition {
+export interface Iso3166ZweReceipt extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
-  apiName: 'ReservedSectorRule';
-  primaryKeyApiName: 'ruleId';
+  apiName: 'Iso3166ZweReceipt';
+  primaryKeyApiName: 'receiptId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
-    objectSet: ReservedSectorRule.ObjectSet;
-    props: ReservedSectorRule.Props;
-    linksType: ReservedSectorRule.Links;
-    strictProps: ReservedSectorRule.StrictProps;
-    requiredProps: 'ruleId';
-    apiName: 'ReservedSectorRule';
-    description: 'A Zimbabwean regulatory rule governing ownership restrictions in specific economic sectors.';
-    displayName: 'Reserved-Sector Rule';
+    objectSet: Iso3166ZweReceipt.ObjectSet;
+    props: Iso3166ZweReceipt.Props;
+    linksType: Iso3166ZweReceipt.Links;
+    strictProps: Iso3166ZweReceipt.StrictProps;
+    requiredProps: 'receiptId';
+    apiName: 'Iso3166ZweReceipt';
+    description: 'Content-addressed CARv2 / B2 persistence receipt for ISO3166-ZWE.';
+    displayName: 'ISO3166-ZWE Yataverse Receipt';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -155,37 +160,30 @@ export interface ReservedSectorRule extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      change: $ObjectMetadata.Link<RegulatoryChange, false>;
-      registration: $ObjectMetadata.Link<ProcurementRegistration, false>;
+      schemeEntry: $ObjectMetadata.Link<Iso3166ZweSchemeEntry, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'ruleId';
+    primaryKeyApiName: 'receiptId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'ChangeId'
+       *   display name: 'CanonicalTargetId'
        */
-      changeId: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'EffectiveDate'
-       */
-      effectiveDate: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -207,33 +205,39 @@ export interface ReservedSectorRule extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsEnforced'
+       *   display name: 'OntologyVerificationState'
        */
-      isEnforced: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'MinLocalOwnershipPct'
+       *   display name: 'ReceiptId'
        */
-      minLocalOwnershipPct: $PropertyDef<'double', 'nullable', 'single'>;
+      receiptId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RegistrationId'
+       *   display name: 'RepositoryAnchorId'
        */
-      registrationId: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RuleId'
+       *   display name: 'RootCid'
        */
-      ruleId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      rootCid: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SectorCode'
+       *   display name: 'SchemeEntryId'
        */
-      sectorCode: $PropertyDef<'string', 'nullable', 'single'>;
+      schemeEntryId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'StorageBackend'
+       */
+      storageBackend: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -246,22 +250,28 @@ export interface ReservedSectorRule extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'VerifiedAt'
+       */
+      verifiedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
     };
-    rid: 'ri.ReservedSectorRule';
+    rid: 'ri.Iso3166ZweReceipt';
     status: 'ACTIVE';
-    titleProperty: 'ruleId';
+    titleProperty: 'receiptId';
     type: 'object';
     visibility: undefined;
   };
 }
 
-export const ReservedSectorRule = {
+export const Iso3166ZweReceipt = {
   type: 'object',
-  apiName: 'ReservedSectorRule',
+  apiName: 'Iso3166ZweReceipt',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'ruleId',
+  primaryKeyApiName: 'receiptId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
-    rid: 'ri.ReservedSectorRule',
+    rid: 'ri.Iso3166ZweReceipt',
   },
-} satisfies ReservedSectorRule & { internalDoNotUseMetadata: { rid: string } } as ReservedSectorRule;
+} satisfies Iso3166ZweReceipt & { internalDoNotUseMetadata: { rid: string } } as Iso3166ZweReceipt;

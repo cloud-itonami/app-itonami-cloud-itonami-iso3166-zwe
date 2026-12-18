@@ -1,7 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
   defineLink,
   defineObject,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -29,290 +34,327 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-// Governance shell: west-manifest gov/DomainGovernedArtifact from ./governance-core.mts (codex:awai-network-oac-wave4),
-// instead of a per-repository copy.
-import {
-  domainGovernedArtifact,
-  governedInterfaceMapping,
-  sptEgressPermitted,
-  sptExecutionMode,
-  sptGovernanceStatus,
-  sptValidationDigest,
-} from "./governance-core.mts";
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
+  apiName: "validationDigest",
+  packageName: "gov",
+  typeHint: "string",
+});
+export const sptExecutionMode = importSharedPropertyType({
+  apiName: "executionMode",
+  packageName: "gov",
+  typeHint: "string",
+});
+export const sptEgressPermitted = importSharedPropertyType({
+  apiName: "egressPermitted",
+  packageName: "gov",
+  typeHint: "boolean",
+});
+export const sptGovernanceStatus = importSharedPropertyType({
+  apiName: "governanceStatus",
+  packageName: "gov",
+  typeHint: "string",
+});
 
-export { domainGovernedArtifact, sptEgressPermitted, sptExecutionMode, sptGovernanceStatus, sptValidationDigest };
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
+  },
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
 
-const interfaceMapping = governedInterfaceMapping;
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
 
-export const objMarketEntryOperator = defineObject({
-  apiName: "MarketEntryOperator",
-  displayName: "Market-Entry Operator",
-  pluralDisplayName: "Market-Entry Operators",
-  description: "An already-incorporated entity (co-op, ISCO, UNSPSC segment, or ISIC fork) seeking Zimbabwe public-sector market access.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.BunruiTaikeiScheme",
+  displayName: "Bunrui Taikei Scheme",
+  pluralDisplayName: "Bunrui Taikei Schemes",
+  primaryKeyPropertyApiName: "schemeId",
+  titlePropertyApiName: "schemeId",
+  properties: [
+    { apiName: "schemeId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+const interfaceMapping = [
+  {
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
+    propertyMapping: [
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
+    ],
+  },
+];
+
+export const objIso3166ZweSchemeEntry = defineObject({
+  apiName: "Iso3166ZweSchemeEntry",
+  displayName: "ISO3166-ZWE Scheme Entry",
+  pluralDisplayName: "ISO3166-ZWE Scheme Entrys",
+  description: "Confirmed canonical scheme entry aligned to oac.BunruiTaikeiScheme (ISO3166-ZWE).",
+  primaryKeyPropertyApiName: "schemeEntryId",
+  titlePropertyApiName: "schemeEntryId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    entityId: str(),
-    operatorName: str(),
-    incorporationType: str(),
-    registrationDate: ts(),
-    isForeignOwned: bool(),
-    governorId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    schemeEntryId: str(),
+    schemeCode: str(),
+    canonicalParentScheme: str(),
+    codebookDigest: str(),
+    revisionLabel: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objProcurementRegistration = defineObject({
-  apiName: "ProcurementRegistration",
-  displayName: "Procurement Registration",
-  pluralDisplayName: "Procurement Registrations",
-  description: "A registration record for an operator on Zimbabwe's public-procurement portal (e.g. ZPPRA, local tender boards).",
-  primaryKeyPropertyApiName: "registrationId",
-  titlePropertyApiName: "registrationId",
+export const objIso3166ZweConceptNode = defineObject({
+  apiName: "Iso3166ZweConceptNode",
+  displayName: "ISO3166-ZWE Concept Node",
+  pluralDisplayName: "ISO3166-ZWE Concept Nodes",
+  description: "Deterministic classification node implementing oac.KuniChiikiBunrui.",
+  primaryKeyPropertyApiName: "conceptNodeId",
+  titlePropertyApiName: "conceptNodeId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    registrationId: str(),
-    portalName: str(),
-    status: str(),
-    submittedAt: ts(),
-    expiryDate: ts(),
-    entityId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    conceptNodeId: str(),
+    classificationCode: str(),
+    canonicalLabel: str(),
+    hierarchyDepth: int(),
+    parentConceptCode: str(),
+    schemeEntryId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objTaxComplianceRecord = defineObject({
-  apiName: "TaxComplianceRecord",
-  displayName: "Tax Compliance Record",
-  pluralDisplayName: "Tax Compliance Records",
-  description: "A record tracking an operator's local business and tax registration obligations in Zimbabwe.",
-  primaryKeyPropertyApiName: "taxRecordId",
-  titlePropertyApiName: "taxRecordId",
+export const objIso3166ZweCrosswalkEdge = defineObject({
+  apiName: "Iso3166ZweCrosswalkEdge",
+  displayName: "ISO3166-ZWE Crosswalk Edge",
+  pluralDisplayName: "ISO3166-ZWE Crosswalk Edges",
+  description: "Deterministic typed crosswalk link connecting ISO3166-ZWE concepts to external registries.",
+  primaryKeyPropertyApiName: "crosswalkEdgeId",
+  titlePropertyApiName: "crosswalkEdgeId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    taxRecordId: str(),
-    tinNumber: str(),
-    vatRegistered: bool(),
-    lastFilingDate: ts(),
-    complianceScore: dbl(),
-    entityId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    crosswalkEdgeId: str(),
+    targetSchemeCode: str(),
+    targetConceptCode: str(),
+    mappingRelation: str(),
+    conceptNodeId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objReservedSectorRule = defineObject({
-  apiName: "ReservedSectorRule",
-  displayName: "Reserved-Sector Rule",
-  pluralDisplayName: "Reserved-Sector Rules",
-  description: "A Zimbabwean regulatory rule governing ownership restrictions in specific economic sectors.",
-  primaryKeyPropertyApiName: "ruleId",
-  titlePropertyApiName: "ruleId",
+export const objIso3166ZweReceipt = defineObject({
+  apiName: "Iso3166ZweReceipt",
+  displayName: "ISO3166-ZWE Yataverse Receipt",
+  pluralDisplayName: "ISO3166-ZWE Yataverse Receipts",
+  description: "Content-addressed CARv2 / B2 persistence receipt for ISO3166-ZWE.",
+  primaryKeyPropertyApiName: "receiptId",
+  titlePropertyApiName: "receiptId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    ruleId: str(),
-    sectorCode: str(),
-    minLocalOwnershipPct: dbl(),
-    effectiveDate: ts(),
-    isEnforced: bool(),
-    registrationId: str(),
-    changeId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    receiptId: str(),
+    rootCid: str(),
+    storageBackend: str(),
+    verifiedAt: ts(),
+    schemeEntryId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objComplianceGovernor = defineObject({
-  apiName: "ComplianceGovernor",
-  displayName: "Compliance Governor",
-  pluralDisplayName: "Compliance Governors",
-  description: "An independent market-entry compliance governor instance assigned to guide an operator through Zimbabwean regulatory requirements.",
-  primaryKeyPropertyApiName: "governorId",
-  titlePropertyApiName: "governorId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    governorId: str(),
-    governorName: str(),
-    activePhase: str(),
-    lastAuditAt: ts(),
-    isAutomated: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objRegulatoryChange = defineObject({
-  apiName: "RegulatoryChange",
-  displayName: "Regulatory Change",
-  pluralDisplayName: "Regulatory Changes",
-  description: "A monitored change in Zimbabwean regulation affecting market-entry or procurement compliance.",
-  primaryKeyPropertyApiName: "changeId",
-  titlePropertyApiName: "changeId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    changeId: str(),
-    changeDescription: str(),
-    detectedAt: ts(),
-    impactLevel: int(),
-    requiresAction: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const linkOperatorHasRegistration = defineLink({
-  apiName: "operatorHasRegistration",
+export const linkSchemeToConceptNodes = defineLink({
+  apiName: "schemeToConceptNodes",
   one: {
-    object: objMarketEntryOperator,
+    object: objIso3166ZweSchemeEntry,
     metadata: {
-      apiName: "registrations",
-      displayName: "registrations",
-      pluralDisplayName: "registrations",
+      apiName: "conceptNodes",
+      displayName: "conceptNodes",
+      pluralDisplayName: "conceptNodes",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objProcurementRegistration,
+    object: objIso3166ZweConceptNode,
     metadata: {
-      apiName: "operator",
-      displayName: "operator",
-      pluralDisplayName: "operator",
+      apiName: "schemeEntry",
+      displayName: "schemeEntry",
+      pluralDisplayName: "schemeEntry",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
+  manyForeignKeyProperty: "schemeEntryId",
 });
 
-export const linkOperatorHasTaxRecord = defineLink({
-  apiName: "operatorHasTaxRecord",
+export const linkConceptToCrosswalkEdges = defineLink({
+  apiName: "conceptToCrosswalkEdges",
   one: {
-    object: objMarketEntryOperator,
+    object: objIso3166ZweConceptNode,
     metadata: {
-      apiName: "taxRecords",
-      displayName: "taxRecords",
-      pluralDisplayName: "taxRecords",
+      apiName: "crosswalkEdges",
+      displayName: "crosswalkEdges",
+      pluralDisplayName: "crosswalkEdges",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objTaxComplianceRecord,
+    object: objIso3166ZweCrosswalkEdge,
     metadata: {
-      apiName: "operator",
-      displayName: "operator",
-      pluralDisplayName: "operator",
+      apiName: "sourceConcept",
+      displayName: "sourceConcept",
+      pluralDisplayName: "sourceConcept",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
+  manyForeignKeyProperty: "conceptNodeId",
 });
 
-export const linkRegistrationSubjectToRule = defineLink({
-  apiName: "registrationSubjectToRule",
+export const linkSchemeToReceipts = defineLink({
+  apiName: "schemeToReceipts",
   one: {
-    object: objProcurementRegistration,
+    object: objIso3166ZweSchemeEntry,
     metadata: {
-      apiName: "applicableRules",
-      displayName: "applicableRules",
-      pluralDisplayName: "applicableRules",
+      apiName: "persistenceReceipts",
+      displayName: "persistenceReceipts",
+      pluralDisplayName: "persistenceReceipts",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objReservedSectorRule,
+    object: objIso3166ZweReceipt,
     metadata: {
-      apiName: "registration",
-      displayName: "registration",
-      pluralDisplayName: "registration",
+      apiName: "schemeEntry",
+      displayName: "schemeEntry",
+      pluralDisplayName: "schemeEntry",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "registrationId",
+  manyForeignKeyProperty: "schemeEntryId",
 });
 
-export const linkGovernorOverseesOperator = defineLink({
-  apiName: "governorOverseesOperator",
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "iso3166ZweToRepositoryAnchor",
   one: {
-    object: objComplianceGovernor,
+    object: extRepositoryAnchor as unknown as ObjectType,
     metadata: {
-      apiName: "overseenOperators",
-      displayName: "overseenOperators",
-      pluralDisplayName: "overseenOperators",
+      apiName: "iso3166ZweGovernedRecords",
+      displayName: "iso3166ZweGovernedRecords",
+      pluralDisplayName: "iso3166ZweGovernedRecords",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objMarketEntryOperator,
+    object: objIso3166ZweSchemeEntry,
     metadata: {
-      apiName: "governor",
-      displayName: "governor",
-      pluralDisplayName: "governor",
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "governorId",
+  manyForeignKeyProperty: "repositoryAnchorId",
 });
 
-export const linkRegulatoryChangeAffectsRule = defineLink({
-  apiName: "regulatoryChangeAffectsRule",
+export const linkToCanonicalParent = defineLink({
+  apiName: "iso3166ZweToCanonicalParent",
   one: {
-    object: objRegulatoryChange,
+    object: extCanonicalParent as unknown as ObjectType,
     metadata: {
-      apiName: "affectedRules",
-      displayName: "affectedRules",
-      pluralDisplayName: "affectedRules",
+      apiName: "iso3166ZweSchemeItems",
+      displayName: "iso3166ZweSchemeItems",
+      pluralDisplayName: "iso3166ZweSchemeItems",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objReservedSectorRule,
+    object: objIso3166ZweSchemeEntry,
     metadata: {
-      apiName: "change",
-      displayName: "change",
-      pluralDisplayName: "change",
+      apiName: "canonicalScheme",
+      displayName: "canonicalScheme",
+      pluralDisplayName: "canonicalScheme",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "changeId",
+  manyForeignKeyProperty: "canonicalTargetId",
 });
 
-export const actionRegisterProcurementPortal = defineCreateObjectAction({
-  objectType: objProcurementRegistration,
-  apiName: "register-procurement-portal",
-  displayName: "Register on Procurement Portal",
-  description: "Initiate a new procurement registration for an operator on a Zimbabwean public-procurement portal.",
+export const actionConfirmTaxonomyScheme = defineCreateObjectAction({
+  objectType: objIso3166ZweSchemeEntry,
+  apiName: "confirm-taxonomy-scheme",
+  displayName: "Confirm Taxonomy Scheme",
+  description: "Confirm ISO3166-ZWE scheme linkage to itonami .kotoba with VALIDATE_ONLY dry-run.",
   status: "active",
   parameterConfiguration: {
-    registrationId: reqStr(),
-    portalName: reqStr(),
-    status: reqStr(),
-    submittedAt: reqTs(),
+    schemeEntryId: reqStr(),
+    schemeCode: reqStr(),
+    canonicalParentScheme: reqStr(),
+    codebookDigest: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -321,17 +363,17 @@ export const actionRegisterProcurementPortal = defineCreateObjectAction({
   },
 });
 
-export const actionUpdateTaxComplianceStatus = defineCreateObjectAction({
-  objectType: objTaxComplianceRecord,
-  apiName: "update-tax-compliance-status",
-  displayName: "Update Tax Compliance Status",
-  description: "Record a new tax filing or compliance check result for an operator's tax record.",
+export const actionRegisterConceptNode = defineCreateObjectAction({
+  objectType: objIso3166ZweConceptNode,
+  apiName: "register-concept-node",
+  displayName: "Register Concept Node",
+  description: "Deterministically register a ISO3166-ZWE concept node from the official codebook.",
   status: "active",
   parameterConfiguration: {
-    taxRecordId: reqStr(),
-    tinNumber: reqStr(),
-    vatRegistered: reqBool(),
-    lastFilingDate: reqTs(),
+    conceptNodeId: reqStr(),
+    classificationCode: reqStr(),
+    canonicalLabel: reqStr(),
+    hierarchyDepth: reqInt(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -340,55 +382,17 @@ export const actionUpdateTaxComplianceStatus = defineCreateObjectAction({
   },
 });
 
-export const actionAssignComplianceGovernor = defineCreateObjectAction({
-  objectType: objComplianceGovernor,
-  apiName: "assign-compliance-governor",
-  displayName: "Assign Compliance Governor",
-  description: "Create and assign a new independent compliance governor to guide an operator's market-entry journey.",
+export const actionRecordCrosswalkEdge = defineCreateObjectAction({
+  objectType: objIso3166ZweCrosswalkEdge,
+  apiName: "record-crosswalk-edge",
+  displayName: "Record Crosswalk Edge",
+  description: "Record a verified crosswalk edge from ISO3166-ZWE.",
   status: "active",
   parameterConfiguration: {
-    governorId: reqStr(),
-    governorName: reqStr(),
-    activePhase: reqStr(),
-    lastAuditAt: reqTs(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionFlagRegulatoryChange = defineCreateObjectAction({
-  objectType: objRegulatoryChange,
-  apiName: "flag-regulatory-change",
-  displayName: "Flag Regulatory Change",
-  description: "Log a detected regulatory change and assess its impact on existing compliance obligations.",
-  status: "active",
-  parameterConfiguration: {
-    changeId: reqStr(),
-    changeDescription: reqStr(),
-    detectedAt: reqTs(),
-    impactLevel: reqInt(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionValidateReservedSectorOwnership = defineCreateObjectAction({
-  objectType: objMarketEntryOperator,
-  apiName: "validate-reserved-sector-ownership",
-  displayName: "Validate Reserved-Sector Ownership",
-  description: "Check an operator's ownership structure against applicable reserved-sector rules.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    operatorName: reqStr(),
-    incorporationType: reqStr(),
-    registrationDate: reqTs(),
+    crosswalkEdgeId: reqStr(),
+    targetSchemeCode: reqStr(),
+    targetConceptCode: reqStr(),
+    mappingRelation: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
